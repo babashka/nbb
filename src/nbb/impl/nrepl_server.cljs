@@ -445,12 +445,12 @@
     (.on ^node-net/Socket socket "data"
          (fn [data]
            (let [data (if-let [p @pending]
-                        (let [s (str p data)]
+                        (let [buf (js/Buffer.concat #js [p data])]
                           (reset! pending nil)
-                          s)
+                          buf)
                         data)
                  [requests unprocessed] (decode-all data :keywordize-keys true)]
-             (when (not (str/blank? unprocessed))
+             (when (pos? (.-length unprocessed))
                (reset! pending unprocessed))
              (doseq [request requests]
                (handler request response-handler))))))

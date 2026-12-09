@@ -8,6 +8,7 @@ For a list of breaking changes, check [here](#breaking-changes).
 
 - [#444](https://github.com/babashka/nbb/issues/444): nREPL: `macroexpand` accepts the `macroexpand-all` expander and expands with `macroexpand` if `expander` is absent
 - nREPL: `macroexpand` expands code that ends in a line comment
+- [#443](https://github.com/babashka/nbb/issues/443): nREPL: reply to a request with non-ASCII text that arrives in more than one chunk
 
 ## 1.6.215 (2026-11-12)
 

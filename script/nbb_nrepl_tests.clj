@@ -772,6 +772,31 @@
         (is (= ["3"] (keep :value (get (read-until-done in [2]) 2)))))
       (bencode/write-bencode os {"op" "eval" "code" "(js/process.exit 0)" "id" 3}))))
 
+(deftest split-request-test
+  (nrepl-server)
+  (wait-for-port "localhost" @port)
+  (with-open [socket (doto (Socket. "127.0.0.1" @port) (.setSoTimeout 5000))
+              in (java.io.PushbackInputStream. (.getInputStream socket))
+              os (.getOutputStream socket)]
+    (let [send-split! (fn [msg split-index]
+                        (let [bo (java.io.ByteArrayOutputStream.)
+                              _ (bencode/write-bencode bo msg)
+                              bs (.toByteArray bo)
+                              i (split-index bs)]
+                          (.write os bs 0 i)
+                          (.flush os)
+                          (Thread/sleep 100)
+                          (.write os bs i (- (alength bs) i))
+                          (.flush os)))]
+      (send-split! {"op" "eval" "code" "(str \"a\u00b7b\")" "id" 1} (constantly 1))
+      (testing "a request with non-ASCII text in two chunks gets a reply"
+        (is (= ["\"a\u00b7b\""] (keep :value (get (read-until-done in [1]) 1)))))
+      (send-split! {"op" "eval" "code" "(str \"\u00b7\")" "id" 2}
+                   (fn [bs] (inc (.indexOf (vec bs) (unchecked-byte 0xc2)))))
+      (testing "a request split inside a multi-byte character gets a reply"
+        (is (= ["\"\u00b7\""] (keep :value (get (read-until-done in [2]) 2)))))
+      (bencode/write-bencode os {"op" "eval" "code" "(js/process.exit 0)" "id" 3}))))
+
 (deftest ns-after-throw-test
   (nrepl-server)
   (wait-for-port "localhost" @port)
