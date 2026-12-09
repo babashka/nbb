@@ -795,7 +795,16 @@
                    (fn [bs] (inc (.indexOf (vec bs) (unchecked-byte 0xc2)))))
       (testing "a request split inside a multi-byte character gets a reply"
         (is (= ["\"\u00b7\""] (keep :value (get (read-until-done in [2]) 2)))))
-      (bencode/write-bencode os {"op" "eval" "code" "(js/process.exit 0)" "id" 3}))))
+      (bencode/write-bencode os {"op" "eval" "code" "(+ 1 2)" "id" 3})
+      (.write os (.getBytes "\n"))
+      (.flush os)
+      (testing "a request followed by a newline gets a reply"
+        (is (= ["3"] (keep :value (get (read-until-done in [3]) 3)))))
+      (Thread/sleep 100)
+      (bencode/write-bencode os {"op" "eval" "code" "(+ 3 4)" "id" 4})
+      (testing "a request after a trailing newline gets a reply"
+        (is (= ["7"] (keep :value (get (read-until-done in [4]) 4)))))
+      (bencode/write-bencode os {"op" "eval" "code" "(js/process.exit 0)" "id" 5}))))
 
 (deftest ns-after-throw-test
   (nrepl-server)

@@ -450,7 +450,7 @@
                           buf)
                         data)
                  [requests unprocessed] (decode-all data :keywordize-keys true)]
-             (when (pos? (.-length unprocessed))
+             (when (not (str/blank? unprocessed))
                (reset! pending unprocessed))
              (doseq [request requests]
                (handler request response-handler))))))
