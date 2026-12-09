@@ -7,6 +7,7 @@ For a list of breaking changes, check [here](#breaking-changes).
 ## Unreleased
 
 - [#444](https://github.com/babashka/nbb/issues/444): nREPL: `macroexpand` accepts the `macroexpand-all` expander and expands with `macroexpand` if `expander` is absent
+- nREPL: `macroexpand` expands code that ends in a line comment
 
 ## 1.6.215 (2026-11-12)
 

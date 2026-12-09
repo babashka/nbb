@@ -493,7 +493,15 @@
                                   "code" "(when 1 (when 2 3))"
                                   "session" session "id" (new-id!)})
           (let [msg (read-reply in session @id)]
-            (is (= "(if 1 (do (when 2 3)))" (:expansion msg))))))
+            (is (= "(if 1 (do (when 2 3)))" (:expansion msg)))))
+        (testing "code ending in a line comment expands"
+          (bencode/write-bencode os
+                                 {"op" "macroexpand"
+                                  "code" "(when 1 2) ; c"
+                                  "expander" "macroexpand-1"
+                                  "session" session "id" (new-id!)})
+          (let [msg (read-reply in session @id)]
+            (is (= "(if 1 (do 2))" (:expansion msg))))))
       (bencode/write-bencode os {"op" "eval" "code" "(js/process.exit 0)"
                                  "session" session "id" (new-id!)}))))
 

@@ -308,7 +308,7 @@
                  "macroexpand-1" "clojure.core/macroexpand-1"
                  "macroexpand-all" "clojure.walk/macroexpand-all"
                  expander)
-           " (quote " code "))"))
+           " (quote " code "\n))"))
      (fn
        [request response]
        (send-fn
