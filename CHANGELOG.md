@@ -4,6 +4,10 @@ For a list of breaking changes, check [here](#breaking-changes).
 
 [Nbb](https://github.com/babashka/nbb): Scripting in Clojure on Node.js using [SCI](https://github.com/babashka/sci)
 
+## Unreleased
+
+- [#444](https://github.com/babashka/nbb/issues/444): nREPL: `macroexpand` accepts the `macroexpand-all` expander and expands with `macroexpand` if `expander` is absent
+
 ## 1.6.215 (2026-11-12)
 
 - [#425](https://github.com/babashka/nbb/issues/425): nREPL: send `eval-error` status with `ex` and `root-ex` exception classes for code that throws

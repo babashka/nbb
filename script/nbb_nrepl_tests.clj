@@ -478,7 +478,22 @@
                                   "expander" "macroexpand-1"
                                   "session" session "id" (new-id!)})
           (let [msg (read-reply in session @id)
-                _ (is (= (:expansion msg) "(if (quote foo) (do (quote bar)))"))])))
+                _ (is (= (:expansion msg) "(if (quote foo) (do (quote bar)))"))]))
+        (testing "macroexpand-all expands nested macros"
+          (bencode/write-bencode os
+                                 {"op" "macroexpand"
+                                  "code" "(when 1 (when 2 3))"
+                                  "expander" "macroexpand-all"
+                                  "session" session "id" (new-id!)})
+          (let [msg (read-reply in session @id)]
+            (is (= "(if 1 (do (if 2 (do 3))))" (:expansion msg)))))
+        (testing "no expander expands with macroexpand"
+          (bencode/write-bencode os
+                                 {"op" "macroexpand"
+                                  "code" "(when 1 (when 2 3))"
+                                  "session" session "id" (new-id!)})
+          (let [msg (read-reply in session @id)]
+            (is (= "(if 1 (do (when 2 3)))" (:expansion msg))))))
       (bencode/write-bencode os {"op" "eval" "code" "(js/process.exit 0)"
                                  "session" session "id" (new-id!)}))))
 

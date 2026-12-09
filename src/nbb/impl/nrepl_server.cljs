@@ -303,7 +303,12 @@
      (assoc
       request
       :code
-      (str "( " expander "(quote " code "))"))
+      (str "(" (case expander
+                 (nil "macroexpand") "clojure.core/macroexpand"
+                 "macroexpand-1" "clojure.core/macroexpand-1"
+                 "macroexpand-all" "clojure.walk/macroexpand-all"
+                 expander)
+           " (quote " code "))"))
      (fn
        [request response]
        (send-fn
